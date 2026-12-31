@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "title": "My Media Library",
+    "description": "Poster-wall search (JustWatch/Bilibili, keyless), AI web magnet sourcing with live seeder checks, season tracking, Douban comments, backup & restore.",
+    "detail": "docs/DETAIL.md",
+    "preview": "docs/preview.svg"
+  },
+  "library": {
+    "panel": "Media Library"
+  }
+}
