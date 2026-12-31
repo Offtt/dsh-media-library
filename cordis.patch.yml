@@ -1,0 +1,5 @@
+# dsh-media-library bundle patch: Host API panel + browser sidebar entry.
+- insert:
+    - id: dsh-media-library
+      name: dsh-media-library
+      config: {}
