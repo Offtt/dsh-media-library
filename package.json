@@ -1,0 +1,48 @@
+{
+  "name": "dsh-media-library",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "我的影视库：海报墙搜索（JustWatch/B站，免 Key）、AI 联网搜源真实磁力（Tracker 实测做种）、追番自动跟新、豆瓣短评、备份导入导出",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "ui.html",
+    "posters.json",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "media-library",
+    "movie",
+    "torrent",
+    "magnet",
+    "anime",
+    "poster-wall",
+    "影视库"
+  ],
+  "license": "MIT"
+}
