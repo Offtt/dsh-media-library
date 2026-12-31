@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "title": "我的影视库",
+    "description": "海报墙搜索（JustWatch/B站，免 Key）、AI 联网搜源真实磁力（Tracker 实测做种）、追番自动跟新、豆瓣短评、备份导入导出。",
+    "detail": "docs/DETAIL.md",
+    "preview": "docs/preview.svg"
+  },
+  "library": {
+    "panel": "影视库"
+  }
+}
