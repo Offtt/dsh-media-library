@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的影视库</title>
+<style>
+:root{--bg:#fafaf8;--surface:#fff;--surface-2:#f4f3ef;--line:#e6e4dd;--line-2:#d6d3c9;--text:#1e1e1b;--text-2:#5c5b55;--text-3:#8a887f;--accent:#b4772a;--accent-weak:#fbf3e6;--accent-line:#e8cfa8;--bad:#b23b3b;--bad-weak:#fdecec;--ok:#2f7a4d;--ok-weak:#eaf5ee;--warn:#a35a1a;--warn-weak:#fdf0e2;--radius:8px;--shadow:0 1px 3px rgba(0,0,0,.04);--shadow-2:0 4px 14px rgba(0,0,0,.07)}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--surface:#1f1f1c;--surface-2:#282824;--line:#34342f;--line-2:#47463f;--text:#f0efe9;--text-2:#b6b4aa;--text-3:#86847a;--accent:#dca355;--accent-weak:#332a1c;--accent-line:#6b522e;--bad:#e07b7b;--bad-weak:#362020;--ok:#6bbf8a;--ok-weak:#1d3024;--warn:#e0a35e;--warn-weak:#35281a;--shadow:none;--shadow-2:0 6px 20px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:16px 16px 56px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{display:flex;align-items:flex-start;gap:9px}
+.brand-mark{flex:none;width:32px;height:32px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff}
+h1{margin:0;font-size:21px;letter-spacing:-.02em}
+.sub{color:var(--text-3);font-size:11.5px;margin-top:2px}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:11.5px;color:var(--text-2)}
+.stat b{color:var(--text);font-size:13px;margin-right:3px}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;cursor:pointer}
+.btn{height:29px;padding:0 10px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);color:var(--text);font-size:12px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.06);color:#fff}
+.btn.sm{height:23px;padding:0 6px;font-size:11px;border-radius:5px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;margin-bottom:12px;position:sticky;top:0;z-index:4}
+#q{flex:1 1 180px;height:29px;padding:0 9px;border:1px solid var(--line-2);border-radius:7px;background:var(--bg);color:var(--text);font:inherit;font-size:12px}
+select{height:29px;padding:0 6px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);color:var(--text);font:inherit;font-size:12px}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{height:25px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text-2);font-size:11.5px}
+.pill.on{background:var(--accent-weak);border-color:var(--accent-line);color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;transition:border-color .15s ease,box-shadow .15s ease}
+.card:hover{border-color:var(--line-2);box-shadow:var(--shadow-2)}
+.card.saved{border-color:var(--accent-line)}
+.card-body{display:flex;align-items:flex-start;gap:8px}
+.card-main{flex:1;min-width:0}
+.poster{flex:none;width:40px;aspect-ratio:2/3;object-fit:cover;border-radius:5px;background:var(--surface-2);cursor:pointer}
+.card-head{display:flex;align-items:flex-start;gap:6px}
+.rank{flex:none;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;background:var(--surface-2);color:var(--text-2);font-size:11px;font-weight:700}
+.rank.top{background:var(--accent-weak);color:var(--accent)}
+.title{flex:1;min-width:0}
+.title h2{margin:0;font-size:13px;line-height:1.3;font-weight:650;cursor:pointer}
+.title h2:hover{color:var(--accent)}
+.meta{font-size:11px;color:var(--text-3);margin-top:2px;display:flex;flex-wrap:wrap;gap:6px}
+.star{color:var(--accent);font-weight:650}
+.fav{flex:none;width:22px;height:22px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--text-3);font-size:12px}
+.fav.on{background:var(--accent-weak);border-color:var(--accent-line);color:var(--accent)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;background:var(--surface-2);color:var(--text-2)}
+.tag.saved{background:var(--accent-weak);color:var(--accent)}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:8px}
+.status{height:25px;font-size:11.5px;flex:1 1 100%}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-3)}
+.latest-tabs{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.sr-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.sr-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:680px){.sr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:460px){.sr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sr-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s ease,box-shadow .15s ease;cursor:pointer}
+.sr-card:hover{border-color:var(--accent);box-shadow:var(--shadow-2)}
+.sr-card img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;background:var(--surface-2);display:block}
+.sr-card .st{font-size:12px;font-weight:650;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sr-card .sm{font-size:11px;color:var(--text-3);display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.latest-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.latest-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.latest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.latest-grid{grid-template-columns:1fr}}
+.latest-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:7px}
+.latest-card:hover{border-color:var(--line-2);box-shadow:var(--shadow-2)}
+.latest-body{display:flex;gap:8px;align-items:flex-start}
+.latest-card img{flex:none;width:40px;aspect-ratio:2/3;object-fit:cover;border-radius:5px;background:var(--surface-2);cursor:pointer}
+.latest-main{flex:1;min-width:0}
+.lt{font-size:13px;font-weight:650;line-height:1.3;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lm{font-size:11px;color:var(--text-3);display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:3px}
+.srv-banner{font-size:11.5px;color:var(--text-2);background:var(--accent-weak);border:1px solid var(--line);border-radius:7px;padding:6px 10px;margin-bottom:8px;display:block}
+.srv-banner.off{background:var(--bad-weak)}
+.hint{font-size:11.5px;color:var(--text-3);background:var(--surface-2);border-radius:7px;padding:7px 10px;margin-bottom:8px}
+dialog{border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--text);padding:18px;max-width:520px;width:calc(100% - 32px);box-shadow:0 12px 40px rgba(0,0,0,.18)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 12px;font-size:16px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+.field span{font-size:12px;color:var(--text-2)}
+.field input,.field textarea{width:100%;padding:7px 9px;border:1px solid var(--line-2);border-radius:7px;background:var(--bg);color:var(--text);font:inherit;font-size:13px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.link-btn{border:0;background:transparent;color:var(--accent);padding:0;font-size:11.5px;text-decoration:none}
+.link-btn:hover{text-decoration:underline}
+.ai-item{border:1px solid var(--line);border-radius:7px;padding:8px 10px;margin-bottom:7px;background:var(--bg)}
+.ai-t{font-size:12px;font-weight:600}
+.ai-m{font-size:10px;color:var(--text-3);word-break:break-all;font-family:ui-monospace,Consolas,monospace;margin-top:3px}
+.ai-note{font-size:11.5px;color:var(--bad);margin-top:6px;line-height:1.5}
+.comment{border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-bottom:5px;font-size:11.5px;color:var(--text-2);background:var(--bg)}
+.comment b{color:var(--text)}
+.mpicker{position:relative;flex:1;max-width:320px}
+.mpicker-btn{width:100%;height:30px;padding:0 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--text);font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+.mpicker-btn:hover{border-color:var(--accent)}
+.mpicker-menu{display:none;position:absolute;left:0;right:0;top:35px;z-index:40;max-height:54vh;overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.22);padding:6px}
+.mpicker.compact .mpicker-menu{max-height:48vh;width:460px;right:auto}
+.mpicker.compact .mpicker-item{padding:7px 9px;font-size:13px}
+.mpicker.compact .m-name{font-size:13px}
+.mpicker.compact .m-desc{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.mpicker.compact .mpicker-btn{height:30px;font-size:12.5px}
+.mpicker-menu.open{display:block}
+.mpicker-provider{font-size:11.5px;color:var(--text-2);font-weight:600;margin:9px 8px 4px;display:flex;align-items:center;justify-content:space-between}
+.mpicker-item{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:12.5px}
+.mpicker-item:hover{background:var(--surface-2)}
+.mpicker-item.on{background:var(--accent-weak)}
+.mpicker-item .m-name{font-weight:650;display:flex;align-items:center;flex-wrap:wrap;gap:5px;line-height:1.35}
+.mpicker-item .m-desc{font-size:11px;color:var(--text-3);line-height:1.45;margin-top:2px}
+.mpicker-item .m-check{color:var(--accent);font-weight:700;flex:none;margin-left:auto}
+.m-badge{font-size:10px;line-height:16px;padding:0 6px;border-radius:5px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+.ai-fallback{border:1px solid var(--accent-line);background:var(--accent-weak);border-radius:8px;padding:9px 10px;margin:8px 0}
+.af-t{font-size:12.5px;font-weight:650}
+.af-d{font-size:11.5px;color:var(--text-2);margin-top:3px;line-height:1.6}
+.af-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:11.5px;color:var(--text-3)}
+.ai-sec{font-size:11px;color:var(--text-3);margin:2px 0 6px}
+.ai-item+.ai-sec{margin-top:10px}
+.m-badge.success{background:var(--ok-weak);color:var(--ok);border-color:transparent}
+.m-badge.warning{background:var(--warn-weak);color:var(--warn);border-color:transparent}
+.m-badge.info{background:var(--accent-weak);color:var(--accent);border-color:transparent}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">
+        <div class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 3.5h13a1.5 1.5 0 0 1 1.5 1.5v15.4l-8-4.7-8 4.7V5a1.5 1.5 0 0 1 1.5-1.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m10.8 12.2 4 2.4-4 2.4v-4.8Z" fill="currentColor"/></svg></div>
+        <div><h1>我的影视库</h1><div class="sub">片单收藏 · 豆瓣 / Bangumi 榜单与最新影片 · AI 联网实时找源</div></div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="settingsBtn">⚙ 设置</button>
+      <button class="btn" id="restoreBtn" style="display:none">恢复已删除</button>
+      <button class="btn" id="exportBtn">导出备份</button>
+      <button class="btn" id="importBtn">导入备份</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <div class="srv-banner" id="srvBanner"></div>
+  <div class="hint">插件不保存磁力源。需要资源时点「AI 搜源」，由模型联网实时搜索真实磁力；片单、状态和收藏保存在本机。</div>
+
+  <div class="controls">
+    <div class="pills" id="views"></div>
+    <input id="q" type="search" placeholder="搜索片名、年份、榜单…">
+    <button class="btn sm" id="quickAddBtn" type="button">＋ 加入片库</button>
+    <select id="sort">
+      <option value="rank">按榜单排名</option>
+      <option value="rating">按评分从高到低</option>
+      <option value="year">按年份从新到旧</option>
+      <option value="title">按片名</option>
+    </select>
+    <div class="pills" id="filters"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<dialog id="addDialog">
+  <h3>添加影片到影视库</h3>
+  <div class="field"><span>片名 *</span><input id="fTitle" placeholder="例如：盗梦空间"></div>
+  <div class="field"><span>年份（可选，不知道就留空，连接豆瓣会自动补全）</span><input id="fYear" placeholder="留空即可">
+    <button class="btn sm" id="fDoubanBtn" type="button" style="align-self:flex-start;margin-top:4px">连接豆瓣补全条目</button></div>
+  <div class="field"><span>评分（可选）</span><input id="fRating" placeholder="9.4"></div>
+  <div class="field"><span>豆瓣条目 ID（可选）</span><input id="fDouban" placeholder="3541415"></div>
+  <div class="field"><span>备注（可选）</span><input id="fNote" placeholder="例如：想找国配版"></div>
+  <div class="dialog-actions"><button class="btn" id="addCancel">取消</button><button class="btn primary" id="addSave">保存</button></div>
+</dialog>
+
+<dialog id="aiDialog">
+  <h3 id="aiTitle">AI 搜源</h3>
+  <div id="aiBody" style="font-size:12px;color:var(--text-2);margin-bottom:10px">正在通过模型与联网搜索查找真实磁力…</div>
+  <div id="aiCurModel" style="font-size:12px;font-weight:600"></div>
+  <div id="aiModelNote" style="font-size:11.5px;color:var(--text-3);margin:2px 0 8px"></div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px">
+    <div class="mpicker" id="aiModelPicker">
+      <button type="button" class="mpicker-btn" id="aiModelBtn" aria-haspopup="listbox" aria-expanded="false">
+        <span id="aiModelLabel">自动 —— 跟随我聊天的模型</span><span style="color:var(--text-3)">▾</span>
+      </button>
+      <div class="mpicker-menu" id="aiModelMenu" role="listbox"></div>
+    </div>
+    <button class="btn sm" id="aiRetry" type="button">用所选模型重试</button>
+  </div>
+  <div id="aiList" style="max-height:44vh;overflow:auto"></div>
+  <div id="aiError" class="ai-note"></div>
+  <div id="aiLinks" style="font-size:11.5px;color:var(--text-3);margin-top:8px"></div>
+  <div class="hint" style="margin-top:8px;margin-bottom:0">已通过公共 Tracker 实测做种数，只展示当前有做种者的磁力并按做种数排序；磁力已自动补充 Tracker。做种情况会随时间变化。</div>
+  <div class="dialog-actions"><button class="btn" id="aiClose">关闭</button></div>
+</dialog>
+
+<dialog id="detailDialog">
+  <div id="dtBody"></div>
+  <div class="dialog-actions">
+    <button class="btn" id="dtClose">关闭</button>
+    <button class="btn" id="dtAdd" style="display:none">加入片库</button>
+    <button class="btn" id="dtDouban">豆瓣短评</button>
+    <button class="btn primary" id="dtAi">AI 搜源</button>
+  </div>
+</dialog>
+
+<dialog id="doubanDialog">
+  <h3 id="dbTitle">豆瓣短评</h3>
+  <div id="dbInfo" style="font-size:12.5px;color:var(--text-2);line-height:1.7;margin-bottom:8px"></div>
+  <div id="dbComments" style="max-height:46vh;overflow:auto"></div>
+  <div style="margin-top:8px"><button class="btn sm" id="dbMore" style="display:none">加载更多短评</button></div>
+  <div class="dialog-actions"><button class="btn" id="dbCancel">关闭</button></div>
+</dialog>
+
+<dialog id="confirmDialog">
+  <h3>确认删除</h3>
+  <div id="confirmText" style="font-size:13px;color:var(--text-2)"></div>
+  <div class="dialog-actions"><button class="btn" id="cCancel">取消</button><button class="btn primary" id="cOk">确定删除</button></div>
+</dialog>
+
+<dialog id="settingsDialog">
+  <h3>设置</h3>
+  <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px"><input type="checkbox" id="setDouban" checked>启用豆瓣连接（榜单与条目信息）</label>
+  <div class="field" style="margin-bottom:8px"><span>AI 搜源模型（不选则自动跟随当前会话）</span>
+    <div class="mpicker compact" id="setModelPicker">
+      <button type="button" class="mpicker-btn" id="setModelBtn" aria-haspopup="listbox" aria-expanded="false">
+        <span id="setModelLabel">自动 —— 跟随我聊天的模型</span><span style="color:var(--text-3)">▾</span>
+      </button>
+      <div class="mpicker-menu" id="setModelMenu" role="listbox"></div>
+    </div>
+  </div>
+  <div class="dialog-actions" style="justify-content:space-between">
+    <button class="btn sm" id="setClearLib" style="color:var(--bad)">清空片库</button>
+    <div style="display:flex;gap:8px"><button class="btn" id="setCancel">取消</button><button class="btn primary" id="setSave">保存</button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = 'my-media-library-v1';
+const IS_SERVER = Boolean(window.__LIBRARY_API__) || location.pathname.startsWith('/media-library/') || location.protocol === 'http:' || location.protocol === 'https:';
+const API_BASE = window.__LIBRARY_API__ || (location.pathname.startsWith('/media-library/') ? '/media-library/api' : '/api');
+
+let posters = {};
+let userState = { overrides:{}, custom:[], nextId:1, settings:{ douban:true }, bangumi:[] };
+try {
+  const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+  if (parsed && typeof parsed === 'object') {
+    userState = { ...userState, ...parsed, overrides: parsed.overrides || {}, custom: parsed.custom || [] };
+  }
+} catch {}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),1800); }
+function api(path, options){ return fetch(API_BASE+path, options).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }); }
+function saveRemote(){
+  if(!IS_SERVER) return;
+  clearTimeout(saveRemote._t);
+  saveRemote._t = setTimeout(()=>api('/state',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(userState)}).catch(()=>{}),300);
+}
+function save(){ userState.savedAt=Date.now(); try{ localStorage.setItem(STORE_KEY, JSON.stringify(userState)); }catch{} saveRemote(); }
+function override(id, patch){
+  const it=allItems().find(x=>x.id===id);
+  userState.overrides[id] = {...(userState.overrides[id]||{}), ...(it&&it.title?{title:it.title}:{}), ...patch};
+  save(); render();
+}
+function allItems(){
+  const merge = it => ({...it, ...(userState.overrides[it.id]||{})});
+  return userState.custom.map(merge).filter(i=>!i.deleted);
+}
+function posterUrl(raw){ return raw ? API_BASE+'/image?url='+encodeURIComponent(raw) : ''; }
+function posterSrc(item){
+  const p = posters[item.title] || (item.douban ? Object.values(posters).find(x=>x.id===String(item.douban)) : null);
+  return p && p.cover ? posterUrl(p.cover) : '';
+}
+function posterInfo(item){ return posters[item.title] || (item.douban ? Object.values(posters).find(x=>x.id===String(item.douban)) : null) || {}; }
+function deletedCount(){ return Object.values(userState.overrides).filter(o=>o.deleted).length; }
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); toast('已复制磁力链接'); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('已复制磁力链接'); }
+}
+function hashOf(m){ return ((String(m||'').match(/btih:([A-Za-z0-9]{32,40})/i)||[])[1]||'').toUpperCase(); }
+function friendlyErrors(aiError){
+  const raw = aiError || '';
+  if(!raw) return '';
+  const zh = [];
+  if(/account_unavailable|403|WorkBuddy/i.test(raw)) zh.push('AI 模型账号当前不可用（403），可在上方换其他模型重试');
+  if(/402|Insufficient Balance|余额/i.test(raw)) zh.push('模型额度不足（402），请充值或在模型设置中更换渠道');
+  if(/timeout|超时/i.test(raw)) zh.push('请求超时，请稍后重试');
+  if(/fetch failed|无法访问|ENOTFOUND/i.test(raw)) zh.push('部分站点暂时无法连接');
+  if(!zh.length) zh.push('AI 暂不可用，请稍后重试或换模型');
+  return `<div style="color:var(--bad);line-height:1.6">${esc(zh.join('；'))}。</div><details style="margin-top:4px;color:var(--text-3);font-size:11px"><summary>查看原始错误详情</summary><div style="white-space:pre-wrap;word-break:break-all;margin-top:4px">${esc(raw)}</div></details>`;
+}
+
+let view='library', filter='all', query='', sort='rank';
+const VIEWS=[['library','我的片库'],['latest','最新影片'],['bangumi','追番']];
+const FILTERS=[['all','全部'],['fav','我的收藏'],['待下载','待下载'],['已下载','已下载']];
+const scrollMemo=new Map();
+document.getElementById('views').innerHTML=VIEWS.map(([k,v])=>`<button class="pill${k===view?' on':''}" data-v="${k}">${v}</button>`).join('');
+document.getElementById('views').onclick=e=>{
+  const b=e.target.closest('[data-v]'); if(!b) return;
+  scrollMemo.set(view+'|'+filter, window.scrollY);
+  view=b.dataset.v;
+  document.querySelectorAll('#views .pill').forEach(p=>p.classList.toggle('on',p.dataset.v===view));
+  render();
+  if(view==='latest') maybeLoadLatest(false);
+  if(view==='bangumi') renderBangumi();
+  requestAnimationFrame(()=>window.scrollTo(0,scrollMemo.get(view+'|'+filter)||0));
+};
+document.getElementById('filters').innerHTML=FILTERS.map(([k,v])=>`<button class="pill${k===filter?' on':''}" data-f="${k}">${v}</button>`).join('');
+document.getElementById('filters').onclick=e=>{
+  const b=e.target.closest('[data-f]'); if(!b) return;
+  scrollMemo.set(view+'|'+filter, window.scrollY);
+  filter=b.dataset.f;
+  document.querySelectorAll('#filters .pill').forEach(p=>p.classList.toggle('on',p.dataset.f===filter));
+  render();
+  requestAnimationFrame(()=>window.scrollTo(0,scrollMemo.get(view+'|'+filter)||0));
+};
+document.getElementById('q').oninput=e=>{query=e.target.value.trim().toLowerCase(); render();};
+document.getElementById('q').onkeydown=e=>{ if(e.key==='Enter' && document.getElementById('q').value.trim()) runPosterSearch(document.getElementById('q').value.trim()); };
+document.getElementById('quickAddBtn').onclick=()=>{ const q=document.getElementById('q').value.trim(); if(q) openAddWithTitle(q); else addDialog.showModal(); };
+document.getElementById('sort').onchange=e=>{sort=e.target.value; render();};
+
+function render(){
+  const items=allItems();
+  const del=deletedCount();
+  const restoreBtn=document.getElementById('restoreBtn');
+  restoreBtn.style.display=del?'':'none';
+  restoreBtn.textContent='恢复已删除('+del+')';
+  document.getElementById('stats').innerHTML =
+    `<span class="stat"><b>${items.length}</b>部影片</span><span class="stat"><b>${items.filter(i=>i.favorite).length}</b>我的收藏</span><span class="stat"><b>${items.filter(i=>i.status==='已下载').length}</b>已下载</span><span class="stat"><b>${(userState.bangumi||[]).length}</b>追番</span>`;
+  if(view==='sr'){ renderPosterSearch(); return; }
+  if(view==='latest'){ renderLatest(items); return; }
+  if(view==='bangumi'){ renderBangumi(); return; }
+  let list=items.filter(i=>{
+    if(filter==='fav' && !i.favorite) return false;
+    if(['待下载','已下载'].includes(filter) && i.status!==filter) return false;
+    if(query && ![i.title,i.year,i.rating,i.note].join(' ').toLowerCase().includes(query)) return false;
+    return true;
+  });
+  list.sort((a,b)=> sort==='rating' ? (Number(b.rating)||0)-(Number(a.rating)||0)
+    : sort==='year' ? (Number(b.year)||0)-(Number(a.year)||0)
+    : sort==='title' ? a.title.localeCompare(b.title,'zh-CN')
+    : (a.rank==null?9999:a.rank)-(b.rank==null?9999:b.rank));
+  const grid=document.getElementById('grid');
+  if(!list.length){ grid.innerHTML=`<div class="empty">没有符合条件的影片${query?` · <button class="btn sm" data-quick-add="${esc(document.getElementById('q').value.trim())}">把《${esc(document.getElementById('q').value.trim())}》加入片库</button>`:''}</div>`; return; }
+  grid.innerHTML=list.map(i=>{
+    const src=posterSrc(i);
+    return `<article class="card${i.favorite?' saved':''}">
+      <div class="card-body">
+        ${src?`<img class="poster" src="${esc(src)}" alt="${esc(i.title)}" loading="lazy" onerror="this.style.display='none'" data-detail="${esc(i.id)}">`:''}
+        <div class="card-main">
+          <div class="card-head">
+            <span class="rank${i.rank&&i.rank<=3?' top':''}">${i.rank?i.rank:'★'}</span>
+            <div class="title"><h2 data-detail="${esc(i.id)}">${esc(i.title)}</h2>
+              <div class="meta">${i.year?`<span>${esc(i.year)}</span>`:''}${i.rating?`<span class="star">★ ${esc(i.rating)}</span>`:''}${i.douban?`<span>豆瓣 ${esc(i.douban)}</span>`:''}</div></div>
+            <button class="fav${i.favorite?' on':''}" data-fav="${esc(i.id)}" title="收藏标记">★</button>
+          </div>
+          <div class="tags">${i.favorite?'<span class="tag saved">我的收藏</span>':''}${i.note?`<span class="tag">${esc(i.note)}</span>`:''}</div>
+        </div>
+      </div>
+      <div class="row">
+        <select class="status" data-status="${esc(i.id)}">${['待下载','已下载'].map(v=>`<option${i.status===v?' selected':''}>${v}</option>`).join('')}</select>
+        <button class="btn sm primary" data-ai="${esc(i.id)}">AI 搜源</button>
+        <button class="btn sm" data-detail="${esc(i.id)}">详情</button>
+        <button class="btn sm" data-del="${esc(i.id)}">删除</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+let latestKind='movie', animeSource='douban', latestState={status:'idle',items:[],at:0,error:'',label:''}, latestCache={}, latestShown=60, latestLoading=false;
+async function loadLatest(kind, force){
+  if(latestLoading) return;
+  const useBgm=kind==='anime'&&animeSource==='bgm';
+  if(!(userState.settings.douban!==false) && !useBgm){ latestState={status:'error',items:[],error:'豆瓣连接已在设置中关闭'}; render(); return; }
+  const cacheKey=useBgm?'bgm':kind;
+  const cached=latestCache[cacheKey];
+  if(!force && cached && Date.now()-cached.at<10*60*1000){ latestState=cached; render(); return; }
+  latestLoading=true; latestState={status:'loading',items:[],error:''}; render();
+  try{
+    const body=useBgm?await api('/bangumi-calendar'+(force?'?force=1':'')):await api('/latest?kind='+encodeURIComponent(kind)+(force?'&force=1':''));
+    if(!body || body.ok===false || !Array.isArray(body.items)){ latestState={status:'error',items:[],error:(body&&body.error)||(useBgm?'Bangumi 返回为空':'豆瓣返回为空')}; render(); return; }
+    latestState={status:'ok',items:body.items,at:Date.now(),error:'',label:body.label||''};
+    latestCache[cacheKey]=latestState; latestShown=60; render();
+  }catch(e){ latestState={status:'error',items:[],error:useBgm?'Bangumi 连接失败':'豆瓣连接失败'}; render(); }
+  finally{ latestLoading=false; }
+}
+function maybeLoadLatest(force){
+  if(latestLoading || (latestState.status==='ok' && !force)) return;
+  loadLatest(latestKind, force);
+}
+function addTitleToLibrary({title, year='', rating='', douban='', note=''}){
+  const dup=allItems().some(x=>(douban && String(x.douban||'')===String(douban)) || x.title===title);
+  if(dup){ toast('已在片库中'); return; }
+  const id='custom-'+(userState.nextId++);
+  userState.custom.push({id,title,year,rating,douban,rank:null,favorite:true,status:'待下载',note});
+  clearLibrarySearch(); save(); render(); toast('已加入片库：《'+title+'》');
+}
+function clearLibrarySearch(){
+  query=''; filter='all';
+  const q=document.getElementById('q'); if(q) q.value='';
+  document.querySelectorAll('#filters .pill').forEach(p=>p.classList.toggle('on',p.dataset.f==='all'));
+}
+function renderLatest(){
+  const grid=document.getElementById('grid');
+  const tabs=[['movie','电影'],['tv','电视剧'],['anime','动漫']];
+  const isBgm=latestKind==='anime'&&animeSource==='bgm';
+  const srcName=isBgm?'Bangumi':'豆瓣';
+  const meta=latestState.status==='ok' ? `已连接 ${srcName} · ${new Date(latestState.at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})} 更新 · ${latestState.items.length} 部`
+    : latestState.status==='loading' ? `正在连接 ${srcName}…` : latestState.status==='error' ? `${srcName}连接失败：${esc(latestState.error||'')}` : `来自${srcName}最新列表`;
+  const srcPills=latestKind==='anime'?`<span style="color:var(--text-3);align-self:center">来源</span><div class="pills"><button class="pill${animeSource==='douban'?' on':''}" data-anime-src="douban">豆瓣</button><button class="pill${animeSource==='bgm'?' on':''}" data-anime-src="bgm">Bangumi</button></div>`:'';
+  const head=`<div class="latest-tabs"><div class="pills">${tabs.map(([k,l])=>`<button class="pill${k===latestKind?' on':''}" data-latest-kind="${k}">${l}</button>`).join('')}${srcPills}</div><div style="font-size:11.5px;color:${latestState.status==='error'?'var(--bad)':'var(--text-3)'}">${meta} <button class="btn sm" data-latest-refresh>刷新最新</button></div></div>`;
+  if(latestState.status!=='ok'){ grid.innerHTML=head+`<div class="empty">${latestState.status==='loading'?'正在加载最新影片…':'暂无数据或连接失败'}</div>`; return; }
+  const shown=latestState.items.slice(0,latestShown);
+  const cards=shown.map(it=>{
+    const exists=allItems().some(x=>String(x.douban||'')===it.id || x.title===it.title);
+    return `<div class="latest-card"><div class="latest-body">
+      ${it.cover?`<img src="${esc(posterUrl(it.cover))}" alt="${esc(it.title)}" loading="lazy" onerror="this.style.display='none'" data-latest-open="${esc(it.id)}">`:''}
+      <div class="latest-main"><div class="lt" data-latest-open="${esc(it.id)}">${esc(it.title)}</div><div class="lm"><span class="star">★ ${esc(it.rating||'暂无评分')}</span><span>${esc(it.kind||'')}${it.weekday?' · '+esc(it.weekday)+' 播出':''}</span>${it.isNew?'<span class="tag">新</span>':''}</div></div>
+    </div><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn sm" data-latest-add="${esc(it.id)}" ${exists?'disabled':''}>${exists?'已在片库':'加入片库'}</button><button class="btn sm" data-latest-ai="${esc(it.id)}">AI 搜源</button>${latestKind==='anime'||(it.kind||'').includes('动画')?`<button class="btn sm" data-bg-add="${esc(it.title)}" ${(userState.bangumi||[]).some(b=>b.title===it.title)?'disabled':''}>${(userState.bangumi||[]).some(b=>b.title===it.title)?'追番中':'＋ 追番'}</button>`:''}</div></div>`;
+  }).join('');
+  const remain=latestState.items.length-shown.length;
+  grid.innerHTML=head+`<div class="latest-grid">${cards}</div>`+(remain>0?`<div style="grid-column:1/-1;text-align:center"><button class="btn" data-latest-more>显示更多（还有 ${remain} 部）</button></div>`:'');
+}
+
+let bangumiCache={};
+function bangumiList(){ userState.bangumi=userState.bangumi||[]; return userState.bangumi; }
+function fmtEpDate(ts){ if(!ts) return ''; const d=new Date(ts); return `${d.getMonth()+1}月${d.getDate()}日`; }
+async function loadBangumiEpisodes(title){
+  const hit=bangumiCache[title];
+  if(hit && Date.now()-hit.at<10*60*1000) return hit;
+  const entry={at:Date.now(),status:'loading',items:[]};
+  bangumiCache[title]=entry;
+  try{
+    const body=await api('/mikan?q='+encodeURIComponent(title));
+    entry.status='ok';
+    entry.items=(body.episodes||[]).sort((a,b)=>(b.episode||0)-(a.episode||0)||(b.pubTs||0)-(a.pubTs||0)).slice(0,8);
+  }catch(e){ entry.status='error'; entry.error=e.message||''; }
+  return entry;
+}
+function renderBangumi(){
+  const grid=document.getElementById('grid');
+  const list=bangumiList();
+  const head=`<div class="latest-tabs" style="grid-column:1/-1"><div style="font-size:11.5px;color:var(--text-3)">追番 ${list.length} 部 · 通过蜜柑计划自动跟踪新集并实测做种；暂无做种的集数通常是刚发布，稍后会有人做种</div></div>`;
+  if(!list.length){ grid.innerHTML=head+`<div class="empty">还没有追番。去「最新影片 → 动漫」点「＋ 追番」。</div>`; return; }
+  grid.innerHTML=head+list.map(b=>{
+    const cached=bangumiCache[b.title];
+    const seen=b.lastSeenAt||b.addedAt||0;
+    const fresh=(cached&&cached.status==='ok')?cached.items.filter(e=>e.pubTs>seen).length:null;
+    let bodyHtml;
+    if(!cached||cached.status==='loading') bodyHtml='<div style="font-size:12px;color:var(--text-3)">正在获取蜜柑计划的最新集数…</div>';
+    else if(cached.status==='error') bodyHtml=`<div style="font-size:12px;color:var(--bad)">获取失败：${esc(cached.error||'')}</div>`;
+    else if(!cached.items.length) bodyHtml='<div style="font-size:12px;color:var(--text-3)">蜜柑计划暂无资源</div>';
+    else bodyHtml=cached.items.map(e=>{
+      const isNew=e.pubTs>seen;
+      const badge=e.healthVerified?`<span class="m-badge ${e.seeders>0?'success':''}">${e.seeders>0?'🌱 '+e.seeders+' 做种':'暂无做种'}</span>`:'<span class="m-badge">未实测</span>';
+      return `<div class="comment" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="m-badge info">${e.episode!=null?'第 '+e.episode+' 集':'新集'}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.label.replace(/^蜜柑计划 · /,''))}</span>${e.pubTs?`<span style="color:var(--text-3)">${fmtEpDate(e.pubTs)}</span>`:''}${badge}${isNew?'<span class="m-badge success">新</span>':''}<button class="link-btn" data-bg-copy="${esc(e.magnet)}">复制</button></div>`;
+    }).join('');
+    return `<div class="ai-item" style="grid-column:1/-1">
+      <div class="ai-t" style="font-size:14px">${esc(b.title)}${fresh!=null&&fresh>0?` <span class="m-badge success">${fresh} 集新</span>`:''}</div>
+      <div style="margin-top:6px">${bodyHtml}</div>
+      <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn sm primary" data-bg-ai="${esc(b.title)}">AI 搜源</button>
+        <button class="btn sm" data-bg-seen="${esc(b.title)}">标记已看</button>
+        <button class="btn sm" data-bg-del="${esc(b.title)}">取消追番</button>
+      </div>
+    </div>`;
+  }).join('');
+  list.forEach(b=>{ const c=bangumiCache[b.title]; if(!c||Date.now()-c.at>=10*60*1000) loadBangumiEpisodes(b.title).then(()=>{ if(view==='bangumi') renderBangumi(); }); });
+}
+
+let srState={status:'idle',keyword:'',items:[],note:''}, srPrevView='library', srDetail=null, srCache={};
+async function runPosterSearch(kw){
+  srPrevView=view==='sr'?srPrevView:view;
+  view='sr';
+  const cached=srCache[kw];
+  if(cached && Date.now()-cached.at<10*60*1000){ srState={status:'ok',keyword:kw,items:cached.items,note:cached.note,at:cached.at}; render(); return; }
+  srState={status:'loading',keyword:kw,items:[],note:''}; render();
+  try{
+    const body=await api('/pgc-search?q='+encodeURIComponent(kw));
+    if(!body || body.ok===false){ srState={status:'error',keyword:kw,items:[],note:body&&body.error||'搜索失败'}; render(); return; }
+    srState={status:'ok',keyword:kw,items:body.items||[],note:body.sourceNote||'',at:Date.now()};
+    srCache[kw]=srState;
+    render();
+  }catch(e){ srState={status:'error',keyword:kw,items:[],note:'搜索服务未连接'}; render(); }
+}
+function renderPosterSearch(){
+  const grid=document.getElementById('grid');
+  const meta=srState.status==='ok' ? `关键词「${esc(srState.keyword)}」 · ${srState.items.length} 条结果 · ${esc(srState.note||'')}`
+    : srState.status==='loading' ? `正在搜索「${esc(srState.keyword)}」…` : srState.status==='error' ? `搜索失败：${esc(srState.note||'')}` : '';
+  const head=`<div class="latest-tabs"><div style="font-size:11.5px;color:${srState.status==='error'?'var(--bad)':'var(--text-3)'}">${meta}</div><button class="btn sm" data-sr-back>← 返回</button></div>`;
+  if(srState.status!=='ok'){ grid.innerHTML=head+`<div class="empty">${srState.status==='loading'?'正在搜索…':'没有找到结果'}</div>`; return; }
+  if(!srState.items.length){ grid.innerHTML=head+`<div class="empty">没有找到「${esc(srState.keyword)}」的相关影片</div>`; return; }
+  const cards=srState.items.map((it,idx)=>`<div class="sr-card" data-sr-open="${idx}">
+    ${it.cover?`<img src="${esc(posterUrl(it.cover))}" alt="${esc(it.title)}" loading="lazy" onerror="this.style.display='none'">`:''}
+    <div class="st">${esc(it.title)}</div>
+    <div class="sm">${it.year?`<span>${esc(it.year)}</span>`:''}${it.rating?`<span class="star">★ ${esc(it.rating)}</span>`:''}<span class="m-badge">${esc(it.kind||'')}</span></div>
+  </div>`).join('');
+  grid.innerHTML=head+`<div class="sr-grid">${cards}</div>`;
+}
+function openSearchDetail(item){
+  srDetail=item; detailTarget=null; latestDetail=null;
+  document.getElementById('dtDouban').style.display='none';
+  document.getElementById('dtAi').style.display='';
+  document.getElementById('dtAdd').style.display='';
+  const cover=posterUrl(item.cover);
+  document.getElementById('dtBody').innerHTML=`<div style="display:flex;gap:16px;align-items:flex-start">
+    ${cover?`<img src="${esc(cover)}" alt="${esc(item.title)}" style="width:100px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;flex:none" onerror="this.style.display='none'">`:''}
+    <div><h3 style="margin:0 0 6px">${esc(item.title)}</h3>
+    <div style="font-size:12.5px;color:var(--text-2)">${esc(item.kind||'')}</div>
+    <div style="margin-top:6px">${item.rating?`<span class="star">★ ${esc(item.rating)}</span> `:''}${item.year?`<span style="color:var(--text-3)">${esc(item.year)}</span>`:''}</div>
+    <div style="font-size:11.5px;color:var(--text-3);margin-top:8px">来源：${esc(item.src==='bili'?'B站番剧搜索':item.src==='jw'?'JustWatch（免 Key 公开数据）':'未知')}</div></div></div>`;
+  detailDialog.showModal();
+}
+
+const addDialog=document.getElementById('addDialog');
+function openAddWithTitle(title){
+  document.getElementById('fTitle').value=title;
+  ['fYear','fRating','fDouban','fNote'].forEach(k=>document.getElementById(k).value='');
+  addDialog.showModal();
+  if(title.length>=2 && userState.settings.douban!==false) document.getElementById('fDoubanBtn').click();
+}
+document.getElementById('addCancel').onclick=()=>addDialog.close();
+document.getElementById('addSave').onclick=()=>{
+  const title=document.getElementById('fTitle').value.trim();
+  if(!title){toast('请填写片名');return;}
+  if(allItems().some(i=>i.title===title)){toast('已在片库中');return;}
+  const id='custom-'+(userState.nextId++);
+  userState.custom.push({id,title,year:document.getElementById('fYear').value.trim(),rating:document.getElementById('fRating').value.trim(),douban:document.getElementById('fDouban').value.trim(),rank:null,favorite:true,status:'待下载',note:document.getElementById('fNote').value.trim()});
+  save(); addDialog.close(); ['fTitle','fYear','fRating','fDouban','fNote'].forEach(k=>document.getElementById(k).value='');
+  clearLibrarySearch(); render(); toast('已加入片库');
+};
+document.getElementById('fDoubanBtn').onclick=async()=>{
+  const title=document.getElementById('fTitle').value.trim();
+  if(!title){toast('先填写片名');return;}
+  try{
+    const body=await api('/douban?q='+encodeURIComponent(title));
+    const info=body.info||{};
+    if(!body.ok||!info.id){toast('豆瓣没有匹配到该片');return;}
+    document.getElementById('fDouban').value=info.id;
+    if(info.year) document.getElementById('fYear').value=String(info.year);
+    if(info.rating) document.getElementById('fRating').value=String(info.rating);
+    if(info.title) document.getElementById('fTitle').value=info.title;
+    toast('已从豆瓣补全条目');
+  }catch(e){toast('豆瓣连接失败');}
+};
+document.getElementById('fTitle').addEventListener('change',()=>{
+  const t=document.getElementById('fTitle').value.trim();
+  if(t.length>=2 && !document.getElementById('fDouban').value.trim() && userState.settings.douban!==false) document.getElementById('fDoubanBtn').click();
+});
+
+const confirmDialog=document.getElementById('confirmDialog');
+let confirmTarget=null;
+document.getElementById('cCancel').onclick=()=>confirmDialog.close();
+document.getElementById('cOk').onclick=()=>{
+  const id=confirmTarget; confirmDialog.close();
+  if(id==='__clear__'){
+    userState={overrides:{},custom:[],nextId:1,settings:{douban:userState.settings.douban},emptyCatalog:true,savedAt:Date.now()};
+    save(); try{localStorage.removeItem(STORE_KEY);}catch{}
+    render(); toast('片库已清空'); return;
+  }
+  if(!id) return;
+  const it=allItems().find(x=>x.id===id);
+  override(id,{deleted:true}); toast('已删除《'+(it?it.title:'影片')+'》');
+};
+
+const aiDialog=document.getElementById('aiDialog');
+let aiTargetId=null, aiAllResults=[], aiIsAnime=false;
+const aiResultCache=new Map();
+function aiCacheKey(title,year,anime,model){ return title+'|'+(year||'')+'|'+(anime?1:0)+'|'+(model||''); }
+async function openAiSearch(id, forcedModel, isAnime, force){
+  let it=allItems().find(x=>x.id===id);
+  if(!it && typeof id==='string' && id.startsWith('custom-ai-')) it={id,title:id.slice(10),year:'',note:''};
+  if(!it) return;
+  aiTargetId=id;
+  const effModel=forcedModel||userState.settings.model||'';
+  aiSelectedModel=effModel;
+  aiIsAnime=Boolean(isAnime || /动漫|动画|番剧/.test(it.note||''));
+  const cacheKey=aiCacheKey(it.title,it.year,aiIsAnime,effModel);
+  document.getElementById('aiTitle').textContent='AI 搜源 · 《'+it.title+'》';
+  aiDialog.showModal();
+  if(!force && aiResultCache.has(cacheKey)){
+    renderAiResults({...aiResultCache.get(cacheKey), cached:true}, effModel);
+    return;
+  }
+  document.getElementById('aiBody').textContent='正在通过模型与联网搜索查找真实磁力…';
+  document.getElementById('aiList').innerHTML='';
+  document.getElementById('aiError').textContent='';
+  document.getElementById('aiLinks').innerHTML='';
+  try{
+    // force 时带 force=1：前端缓存已绕过，同时让 Host 侧 15 分钟缓存也失效，真正重搜。
+    const body=await api('/search?q='+encodeURIComponent(it.title)+(it.year?'&year='+encodeURIComponent(it.year):'')+(effModel?'&model='+encodeURIComponent(effModel):'')+(aiIsAnime?'&kind=anime':'')+(force?'&force=1':''));
+    aiResultCache.set(cacheKey, body);
+    renderAiResults(body, effModel);
+  }catch(e){
+    document.getElementById('aiBody').textContent='找源服务未连接';
+    document.getElementById('aiError').innerHTML=friendlyErrors('', e.message||'');
+  }
+}
+function renderAiResults(body, effModel){
+  const sources=body.sources||[];
+  const magnets=sources.filter(s=>!s.http);
+  const https=sources.filter(s=>s.http);
+  const dead=body.deadMagnets||[];
+  aiAllResults=[...magnets, ...https, ...dead];
+  const idx=s=>aiAllResults.indexOf(s);
+  const copyBtn=s=>`<button class="btn sm" data-copy-ai="${idx(s)}">复制磁力</button>`;
+  const pageLink=s=>s.page?`<a class="link-btn" href="${esc(s.page)}" target="_blank" rel="noopener noreferrer">来源页 ↗</a>`:'';
+  const cachedMark=body.cached?' · 已复用上次结果（点「用所选模型重试」重新搜索）':'';
+  const aiNote=body.aiUsed&&body.aiAliases&&body.aiAliases.length?` · AI 别名：${esc(body.aiAliases.slice(0,3).join('、'))}${body.aiModel?`（${esc(body.aiModel)}）`:''}`:'';
+  // 零做种兜底：直链优先可点击 + 自助找种链接 + 重试入口 + 原因说明。
+  const zeroAlive=magnets.length===0;
+  document.getElementById('aiBody').textContent=
+    (magnets.length?`找到 ${magnets.length} 条有做种的磁力（Tracker 实测 ${body.healthChecked||0} 条，按做种数排序）`
+      :https.length?'磁力暂无做种，已改用 HTTP 直链（可直接观看/下载）'
+      :dead.length?'找到的磁力当前均无做种'
+      :'未找到可用资源')
+    +(https.length?'':' · 全网搜索后未找到可点开观看的直链')
+    +(zeroAlive&&!https.length?'，可用下方自助找种链接':'')
+    +(dead.length&&!magnets.length?` · 另有 ${dead.length} 条暂无做种（折叠可复制）`:'')
+    +cachedMark+aiNote;
+  const fallbackLinks=(body.searchLinks||[]).map(l=>`<a class="link-btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`).join(' · ');
+  const fallbackBox=zeroAlive?`<div class="ai-fallback">
+    <div class="af-t">没有当前有做种的磁力，可以这样解决</div>
+    <div class="af-d">常见原因：Tracker 波动或超时 · 冷门/老片做种稀少 · 名称变体未覆盖（可尝试片名后加 2/3 搜系列资源页，或改用英文/日文原名重搜）</div>
+    <div class="af-actions"><button class="btn sm primary" data-ai-retry>🔄 忽略缓存重新搜源</button>${fallbackLinks?`<span>找种 / 在线看：</span>${fallbackLinks}`:''}</div>
+  </div>`:'';
+  const fallbackHttpItem=s=>`
+    <div class="ai-item"><div class="ai-t">${esc(s.label||'HTTP 直链')}${s.verifiedPlay?'<span class="m-badge success">已核验可播</span>':''}</div>
+    <div class="ai-m">${esc(String(s.url||'').slice(0,140))}</div>
+    <div style="display:flex;gap:6px;margin-top:5px;align-items:center"><a class="link-btn" href="${esc(s.url||'')}" target="_blank" rel="noopener noreferrer">▶ 在浏览器打开观看/下载 ↗</a>${copyBtn(s)}${pageLink(s)}</div></div>`;
+  let listHtml='';
+  if(magnets.length) listHtml+=`<div class="ai-sec">有做种的磁力</div>`+magnets.map(s=>`
+      <div class="ai-item"><div class="ai-t">${esc(s.label||'磁力源')}</div>
+      <div style="font-size:11px;color:var(--ok);margin-top:2px">🌱 ${esc(s.seeders==null?'?':s.seeders)} 做种${s.origin?` · ${esc(s.origin)}`:''}</div>
+      <div class="ai-m">${esc(String(s.magnet||'').slice(0,120))}…</div>
+      <div style="display:flex;gap:6px;margin-top:5px;align-items:center">${copyBtn(s)}${pageLink(s)}</div></div>`).join('');
+  if(https.length) listHtml+=zeroAlive
+    ?`<div class="ai-sec" style="color:var(--ok)">✅ 改用 HTTP 直链观看/下载（无需做种，点击直接在浏览器打开）</div>`+https.map(fallbackHttpItem).join('')
+    :`<div class="ai-sec">HTTP 直链</div>`+https.map(s=>`
+      <div class="ai-item"><div class="ai-t">${esc(s.label||'HTTP 直链')}</div>
+      <div class="ai-m">${esc(String(s.url||'').slice(0,140))}</div>
+      <div style="display:flex;gap:6px;margin-top:5px">${copyBtn(s)}${pageLink(s)}</div></div>`).join('');
+  listHtml+=fallbackBox;
+  if(dead.length) listHtml+=`<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;color:var(--text-2)">暂无做种的磁力（${dead.length} 条，可复制备用）</summary>${dead.map(s=>`
+      <div class="ai-item" style="margin-top:5px"><div class="ai-t">${esc(s.label||'磁力源')}</div>
+      <div class="ai-m">${esc(String(s.magnet||'').slice(0,120))}…</div>
+      <div style="margin-top:5px">${copyBtn(s)}</div></div>`).join('')}</details>`;
+  document.getElementById('aiList').innerHTML=listHtml;
+  document.getElementById('aiError').innerHTML=friendlyErrors(body.aiError)+(body.healthError?`<div style="color:var(--bad);margin-top:4px">${esc(body.healthError)}</div>`:'');
+  document.getElementById('aiLinks').innerHTML=!zeroAlive&&(body.searchLinks||[]).length?'找不到合适的源？去搜：'+body.searchLinks.map(l=>`<a class="link-btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`).join(' · '):'';
+  renderAiModels(effModel);
+}
+document.getElementById('aiClose').onclick=()=>aiDialog.close();
+// 关闭按钮 / 遮罩点击 / 外点收起模型菜单 / 复制磁力——统一在一个监听里处理。
+aiDialog.addEventListener('click',e=>{
+  if(e.target===aiDialog){ aiDialog.close(); return; }
+  const b=e.target.closest('[data-copy-ai]');
+  if(b){ const s=aiAllResults[Number(b.dataset.copyAi)]; if(s) copy(s.magnet||s.url||''); return; }
+  if(e.target.closest('[data-ai-retry]')){ openAiSearch(aiTargetId, aiSelectedModel||null, aiIsAnime, true); return; }
+  if(!e.target.closest('#aiModelPicker')){
+    document.getElementById('aiModelMenu').classList.remove('open');
+    document.getElementById('aiModelBtn').setAttribute('aria-expanded','false');
+  }
+});
+
+let modelsCache=null, aiSelectedModel='', setModelSel='';
+function modelBadgeText(badge){
+  if(!badge) return '';
+  const t=badge.text;
+  if(typeof t==='string') return t;
+  if(t && typeof t==='object') return t['zh-CN'] || t.zh || t.en || Object.values(t)[0] || '';
+  return '';
+}
+function renderPicker(target){
+  if(!modelsCache) return;
+  const cur=modelsCache.selection;
+  const providers=modelsCache.providers||[];
+  const providerName=id=>{ const p=providers.find(x=>x.id===id); return p&&p.name?p.name:id; };
+  const models=modelsCache.models||[];
+  const findModel=v=>models.find(m=>m.provider+'::'+m.id===v);
+  const sel=target==='ai'?aiSelectedModel:setModelSel;
+  const labelEl=document.getElementById(target==='ai'?'aiModelLabel':'setModelLabel');
+  const menuEl=document.getElementById(target==='ai'?'aiModelMenu':'setModelMenu');
+  let label='自动 —— 跟随我聊天的模型';
+  if(sel){ const m=findModel(sel); if(m) label=(m.name||m.id)+'（'+providerName(m.provider)+'）'; }
+  labelEl.textContent=label;
+  const rows=[];
+  rows.push(`<div class="mpicker-item${sel?'':' on'}" data-mp="${target}" data-model-pick="" role="option">
+    <div style="flex:1;min-width:0"><div class="m-name">自动 —— 跟随我聊天的模型</div><div class="m-desc">当前：${cur?esc(cur.model+'（'+providerName(cur.provider)+'）'):'跟随当前会话模型'}。</div></div>
+    ${sel?'':'<span class="m-check">✓</span>'}</div>`);
+  const order=[], map={};
+  for(const m of models){ if(!map[m.provider]){ map[m.provider]=[]; order.push(m.provider); } map[m.provider].push(m); }
+  for(const provider of order){
+    rows.push(`<div class="mpicker-provider">${esc(providerName(provider))}</div>`);
+    for(const m of map[provider]){
+      const val=provider+'::'+m.id;
+      const isOn=sel===val;
+      const isCur=!sel && cur && cur.provider===provider && cur.model===m.id;
+      const badge=modelBadgeText(m.badge);
+      const tone=m.badge&&m.badge.tone?m.badge.tone:'neutral';
+      rows.push(`<div class="mpicker-item${isOn?' on':''}" data-mp="${target}" data-model-pick="${esc(val)}" role="option">
+        <div style="flex:1;min-width:0">
+          <div class="m-name">${esc(m.name||m.id)}${badge?`<span class="m-badge ${esc(tone)}">${esc(badge)}</span>`:''}${isCur?'<span class="m-badge info">当前会话</span>':''}</div>
+          ${m.description?`<div class="m-desc">${esc(m.description)}</div>`:''}
+        </div>
+        ${isOn?'<span class="m-check">✓</span>':''}
+      </div>`);
+    }
+  }
+  menuEl.innerHTML=rows.join('');
+}
+async function renderAiModels(forcedModel){
+  aiSelectedModel=forcedModel||userState.settings.model||'';
+  try{
+    if(!modelsCache) modelsCache=await api('/models');
+    const cur=modelsCache.selection;
+    const providers=modelsCache.providers||[];
+    const pn=cur?((providers.find(p=>p.id===cur.provider)||{}).name||cur.provider):'';
+    document.getElementById('aiCurModel').textContent='当前使用模型（跟随当前会话）';
+    const fixed=userState.settings.model&&aiSelectedModel===userState.settings.model;
+    document.getElementById('aiModelNote').textContent=cur?`当前：${cur.model}（${pn}）${fixed?'，使用设置中指定的模型。':'，自动跟随当前会话模型。'}`:'当前：自动跟随当前会话模型。';
+    renderPicker('ai');
+  }catch(e){ document.getElementById('aiModelNote').textContent='无法读取模型列表'; }
+}
+document.getElementById('aiModelBtn').onclick=()=>{
+  const menu=document.getElementById('aiModelMenu');
+  const open=menu.classList.toggle('open');
+  document.getElementById('aiModelBtn').setAttribute('aria-expanded', open?'true':'false');
+};
+document.getElementById('aiModelMenu').addEventListener('click',e=>{
+  const item=e.target.closest('[data-model-pick]'); if(!item||item.dataset.mp!=='ai') return;
+  const val=item.dataset.modelPick || '';
+  aiSelectedModel=val;
+  document.getElementById('aiModelMenu').classList.remove('open');
+  document.getElementById('aiModelBtn').setAttribute('aria-expanded','false');
+  renderPicker('ai');
+  openAiSearch(aiTargetId, val||null, aiIsAnime);
+});
+const setModelBtn=document.getElementById('setModelBtn');
+const setModelMenu=document.getElementById('setModelMenu');
+setModelBtn.onclick=async()=>{
+  try{ if(!modelsCache) modelsCache=await api('/models'); setModelSel=userState.settings.model||''; renderPicker('set'); }catch(e){ setModelMenu.innerHTML='<div style="padding:8px;font-size:12px;color:var(--bad)">无法读取模型列表</div>'; }
+  const open=setModelMenu.classList.toggle('open');
+  setModelBtn.setAttribute('aria-expanded', open?'true':'false');
+};
+setModelMenu.addEventListener('click',e=>{
+  const item=e.target.closest('[data-model-pick]'); if(!item||item.dataset.mp!=='set') return;
+  setModelSel=item.dataset.modelPick||'';
+  setModelMenu.classList.remove('open');
+  setModelBtn.setAttribute('aria-expanded','false');
+  renderPicker('set');
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#setModelPicker')){ setModelMenu.classList.remove('open'); setModelBtn.setAttribute('aria-expanded','false'); }
+},true);
+document.getElementById('aiRetry').onclick=()=>{ openAiSearch(aiTargetId, aiSelectedModel||null, aiIsAnime, true); };
+
+const detailDialog=document.getElementById('detailDialog');
+let detailTarget=null, latestDetail=null;
+function openDetail(id){
+  const it=allItems().find(x=>x.id===id); if(!it) return;
+  detailTarget=id; latestDetail=null; srDetail=null;
+  document.getElementById('dtAdd').style.display='none';
+  document.getElementById('dtDouban').style.display='';
+  const p=posterInfo(it), src=posterSrc(it), honors=(p.honors||[]).slice(0,6).map(esc).join(' · ');
+  document.getElementById('dtBody').innerHTML=`<div style="display:flex;gap:16px;align-items:flex-start">${src?`<img src="${esc(src)}" alt="${esc(it.title)}" style="width:100px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;flex:none" onerror="this.style.display='none'">`:''}<div><h3 style="margin:0 0 6px">${esc(it.title)}</h3><div style="font-size:12.5px;color:var(--text-2)">${esc(p.subtitle||'')}</div><div style="margin-top:6px"><span class="star">★ ${esc(it.rating||p.rating||'')}</span> ${esc(it.year)} ${it.douban?`· 豆瓣 ${esc(it.douban)}`:''}</div>${honors?`<div class="tags"><span class="tag">${honors}</span></div>`:''}</div></div>`;
+  detailDialog.showModal();
+}
+function openLatestDetail(doubanId){
+  const it=latestState.items.find(x=>x.id===doubanId); if(!it) return;
+  detailTarget=null; latestDetail=it; srDetail=null;
+  document.getElementById('dtAdd').style.display='none';
+  document.getElementById('dtDouban').style.display='';
+  document.getElementById('dtBody').innerHTML=`<div style="display:flex;gap:16px;align-items:flex-start">${it.cover?`<img src="${esc(posterUrl(it.cover))}" alt="${esc(it.title)}" style="width:100px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;flex:none" onerror="this.style.display='none'">`:''}<div><h3 style="margin:0 0 6px">${esc(it.title)}</h3><div style="font-size:12.5px;color:var(--text-2)">${esc(it.kind||'')} · <span class="star">★ ${esc(it.rating||'暂无评分')}</span></div><div style="font-size:11.5px;color:var(--text-3);margin-top:8px">豆瓣条目 ${esc(it.id)}</div></div></div>`;
+  detailDialog.showModal();
+}
+document.getElementById('dtAdd').onclick=()=>{
+  const it=srDetail; if(!it) return;
+  addTitleToLibrary({title:it.title,year:it.year||'',rating:it.rating||'',douban:'',note:'搜索 · '+(it.kind||'')});
+};
+document.getElementById('dtClose').onclick=()=>detailDialog.close();
+document.getElementById('dtAi').onclick=()=>{
+  const t=detailTarget||latestDetail||srDetail;
+  detailDialog.close();
+  if(!t) return;
+  if(srDetail && !detailTarget && !latestDetail){ openAiSearch('custom-ai-'+srDetail.title, null, false); return; }
+  openAiSearch(allItems().find(x=>x.id===detailTarget)?.id || t.id || 'custom-ai-'+t.title, null, Boolean(latestDetail && (latestDetail.kind||'').includes('动画')));
+};
+
+const dbDialog=document.getElementById('doubanDialog');
+let dbId='', dbStart=0, dbHasMore=false;
+async function openDoubanDialog(id){
+  const it=allItems().find(x=>x.id===id); if(!it) return;
+  if(userState.settings.douban===false){toast('豆瓣连接已在设置中关闭');return;}
+  dbId=String(it.douban||''); dbStart=20;
+  document.getElementById('dbTitle').textContent='豆瓣短评 · 《'+it.title+'》';
+  document.getElementById('dbInfo').textContent='正在连接豆瓣…';
+  document.getElementById('dbComments').innerHTML='';
+  document.getElementById('dbMore').style.display='none';
+  dbDialog.showModal();
+  try{
+    const body=await api('/douban?q='+encodeURIComponent(it.title)+(dbId?'&id='+dbId:''));
+    dbId=(body.info&&body.info.id)||dbId;
+    const info=body.info||{};
+    document.getElementById('dbInfo').innerHTML=body.ok?`<b>${esc(info.title||it.title)}</b> ${info.year?esc(info.year)+' · ':''}${info.rating?'★ '+esc(info.rating):''}<div style="font-size:11.5px;color:var(--text-3);margin-top:3px">${esc(String(info.intro||'').slice(0,160))}</div>`:esc(body.reason||'豆瓣连接失败');
+    renderComments(body.comments||[],false);
+    dbHasMore=Boolean(body.hasMore && dbId);
+    document.getElementById('dbMore').style.display=dbHasMore?'':'none';
+  }catch(e){ document.getElementById('dbInfo').textContent='豆瓣连接失败'; }
+}
+function renderComments(comments,append){
+  const box=document.getElementById('dbComments');
+  const html=comments.map(c=>`<div class="comment"><b>${esc(c.user)}</b>${c.rating?' ★'+esc(c.rating):''}<div style="margin-top:2px">${esc(c.text||'（无文字）')}</div></div>`).join('');
+  box.innerHTML=(append?box.innerHTML:'')+(html||'<div style="font-size:12px;color:var(--text-3)">这一页没有短评</div>');
+}
+document.getElementById('dbCancel').onclick=()=>dbDialog.close();
+document.getElementById('dbMore').onclick=async()=>{
+  try{
+    const body=await api('/douban?id='+encodeURIComponent(dbId)+'&start='+dbStart);
+    renderComments(body.comments||[],true);
+    dbStart+=20; dbHasMore=Boolean(body.hasMore);
+    document.getElementById('dbMore').style.display=dbHasMore?'':'none';
+  }catch(e){toast('加载失败');}
+};
+document.getElementById('dtDouban').onclick=()=>{ const t=detailTarget||latestDetail; detailDialog.close(); if(t) openDoubanDialog(allItems().find(x=>x.id===detailTarget)?.id || t.id || 'custom-'+t.title); };
+
+document.getElementById('grid').addEventListener('click',e=>{
+  const qa=e.target.closest('[data-quick-add]'); if(qa){openAddWithTitle(qa.dataset.quickAdd);return;}
+  const lk=e.target.closest('[data-latest-kind]'); if(lk){latestKind=lk.dataset.latestKind;latestShown=60;latestState={status:'idle',items:[],error:''};maybeLoadLatest(false);return;}
+  const as=e.target.closest('[data-anime-src]'); if(as){animeSource=as.dataset.animeSrc;latestShown=60;latestState={status:'idle',items:[],error:''};maybeLoadLatest(false);return;}
+  const lr=e.target.closest('[data-latest-refresh]'); if(lr){maybeLoadLatest(true);return;}
+  const lm=e.target.closest('[data-latest-more]'); if(lm){latestShown+=60;render();return;}
+  const la=e.target.closest('[data-latest-add]'); if(la){const it=latestState.items.find(x=>x.id===la.dataset.latestAdd);const useBgm=latestKind==='anime'&&animeSource==='bgm';if(it)addTitleToLibrary({title:it.title,rating:it.rating,douban:useBgm?'':it.id,note:'最新影片 · '+(it.kind||'')+(useBgm?' · Bangumi':'')});return;}
+  const lo=e.target.closest('[data-latest-open]'); if(lo){openLatestDetail(lo.dataset.latestOpen);return;}
+  const lai=e.target.closest('[data-latest-ai]'); if(lai){const it=latestState.items.find(x=>x.id===lai.dataset.latestAi);if(it)openAiSearch('custom-ai-'+it.title,null,latestKind==='anime'||(it.kind||'').includes('动画'));return;}
+  const so=e.target.closest('[data-sr-open]'); if(so){openSearchDetail(srState.items[Number(so.dataset.srOpen)]);return;}
+  const sb=e.target.closest('[data-sr-back]'); if(sb){view=srPrevView;render();return;}
+  const ba=e.target.closest('[data-bg-add]'); if(ba){ const t=ba.dataset.bgAdd; bangumiList().push({title:t,addedAt:Date.now(),lastSeenAt:0}); save(); renderBangumi(); toast('已追番：《'+t+'》'); return; }
+  const bs=e.target.closest('[data-bg-seen]'); if(bs){ const b=bangumiList().find(x=>x.title===bs.dataset.bgSeen); if(b){ b.lastSeenAt=Date.now(); save(); renderBangumi(); toast('已标记已看'); } return; }
+  const bd=e.target.closest('[data-bg-del]'); if(bd){ userState.bangumi=bangumiList().filter(x=>x.title!==bd.dataset.bgDel); save(); renderBangumi(); toast('已取消追番'); return; }
+  const bc=e.target.closest('[data-bg-copy]'); if(bc){ copy(bc.dataset.bgCopy); return; }
+  const bai=e.target.closest('[data-bg-ai]'); if(bai){ const t=bai.dataset.bgAi; openAiSearch('custom-ai-'+t,null,true); return; }
+  const ai=e.target.closest('[data-ai]'); if(ai){openAiSearch(ai.dataset.ai,null);return;}
+  const dt=e.target.closest('[data-detail]'); if(dt){openDetail(dt.dataset.detail);return;}
+  const fav=e.target.closest('[data-fav]'); if(fav){const id=fav.dataset.fav;const it=allItems().find(x=>x.id===id);override(id,{favorite:!it.favorite});return;}
+  const del=e.target.closest('[data-del]');
+  if(del){
+    const id=del.dataset.del, it=allItems().find(x=>x.id===id);
+    document.getElementById('confirmText').textContent='确定从影视库删除《'+it.title+'》吗？可点右上角「恢复已删除」找回。';
+    confirmTarget=id; confirmDialog.showModal(); return;
+  }
+});
+document.getElementById('grid').addEventListener('change',e=>{
+  const sel=e.target.closest('[data-status]'); if(sel) override(sel.dataset.status,{status:sel.value});
+});
+
+const settingsDialog=document.getElementById('settingsDialog');
+document.getElementById('settingsBtn').onclick=()=>{document.getElementById('setDouban').checked=userState.settings.douban!==false;settingsDialog.showModal();};
+document.getElementById('setCancel').onclick=()=>settingsDialog.close();
+document.getElementById('setSave').onclick=()=>{
+  userState.settings.douban=document.getElementById('setDouban').checked;
+  userState.settings.model=setModelSel||'';
+  save();
+  settingsDialog.close();
+  toast(userState.settings.model?'AI 搜源模型已固定':'AI 搜源将跟随当前会话模型');
+};
+document.getElementById('setClearLib').onclick=()=>{
+  document.getElementById('confirmText').textContent='确定清空整个片库吗？所有收藏、状态与自定义影片都会被删除。';
+  confirmTarget='__clear__'; settingsDialog.close(); confirmDialog.showModal();
+};
+document.getElementById('restoreBtn').onclick=()=>{
+  let n=0; for(const ov of Object.values(userState.overrides)) if(ov.deleted){ov.deleted=false;n++;}
+  save(); render(); toast('已恢复 '+n+' 部影片');
+};
+document.getElementById('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(userState,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='影视库备份.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('已导出备份');
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const p=JSON.parse(r.result);
+      if(!p||typeof p!=='object') throw new Error('bad');
+      userState={...userState,...p,overrides:p.overrides||{},custom:p.custom||[],nextId:p.nextId||1};
+      save(); render(); toast('已导入备份');
+    }catch(err){toast('备份文件格式不对');}
+  };
+  r.readAsText(f); e.target.value='';
+});
+
+// 除 AI 弹窗外，其余对话框统一支持点击遮罩关闭（Esc 为 <dialog> 原生行为）。
+['detailDialog','doubanDialog','addDialog','settingsDialog','confirmDialog'].forEach(id=>{
+  const d=document.getElementById(id);
+  d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
+});
+
+async function init(){
+  const banner=document.getElementById('srvBanner');
+  banner.textContent='正在连接找源服务…';
+  render();
+  if(IS_SERVER){
+    try{
+      const st=await api('/state');
+      if(st && st.state && (st.state.savedAt||0)>=(userState.savedAt||0)){
+        userState={...userState,...st.state,overrides:st.state.overrides||{},custom:st.state.custom||[]};
+        try{localStorage.setItem(STORE_KEY,JSON.stringify(userState));}catch{}
+      }
+      api('/posters').then(p=>{posters=p||{};render();}).catch(()=>{});
+      banner.textContent='已连接 AI 找源服务：模型联网实时搜索真实磁力，不在片库保存磁力源；模型选择默认跟随当前会话。';
+    }catch(e){ banner.className='srv-banner off'; banner.textContent='找源服务未连接'; }
+  }else{
+    banner.className='srv-banner off';
+    banner.textContent='当前为静态预览，请通过 DSH 侧边栏「影视库」插件打开。';
+  }
+  render();
+}
+init();
+</script>
+</body>
+</html>
